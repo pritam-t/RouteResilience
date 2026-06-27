@@ -21,14 +21,26 @@ import pandas as pd
 # ----------------------------------------------------------------
 # Paths (change these if your folder layout differs)
 # ----------------------------------------------------------------
+#
+# IMPORTANT: these are built from this file's own location on disk
+# (BASE_DIR), not from the current working directory. Relative paths
+# like "assets/generalization" only work if Streamlit happens to be
+# launched from exactly the project folder — if it's launched from
+# anywhere else (a different terminal cwd, a different "Run" config
+# in an IDE, etc.) those relative paths silently resolve to the wrong
+# place and glob just finds nothing, with no error. Anchoring to
+# BASE_DIR makes asset discovery work no matter where `streamlit run`
+# is invoked from.
 
-GRAPH_PATH = "graph/healed_graph.graphml"
-CENTRALITY_PATH = "graph/centrality.json"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-GENERALIZATION_DIR = "assets/generalization"
-SAMPLE_INPUT_PATH = "assets/sample_input.jpg"
-HEATMAP_PATH = "assets/criticality_heatmap.png"
-FINAL_GRAPH_PATH = "assets/final_graph.png"
+GRAPH_PATH = os.path.join(BASE_DIR, "graph", "healed_graph.graphml")
+CENTRALITY_PATH = os.path.join(BASE_DIR, "graph", "centrality.json")
+
+GENERALIZATION_DIR = os.path.join(BASE_DIR, "assets", "generalization")
+SAMPLE_INPUT_PATH = os.path.join(BASE_DIR, "assets", "sample_input.jpg")
+HEATMAP_PATH = os.path.join(BASE_DIR, "assets", "criticality_heatmap.png")
+FINAL_GRAPH_PATH = os.path.join(BASE_DIR, "assets", "final_graph.png")
 
 
 # ----------------------------------------------------------------
@@ -67,10 +79,6 @@ def get_top_critical_nodes(centrality: dict, top_n: int = 10) -> pd.DataFrame:
     df["Risk Level"] = df["Criticality Score"].apply(risk)
     return df
 
-
-# ----------------------------------------------------------------
-# Generalization samples (the new "multiple unseen scenes" section)
-# ----------------------------------------------------------------
 
 # ----------------------------------------------------------------
 # Generalization samples (the new "multiple unseen scenes" section)

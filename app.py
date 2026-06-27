@@ -1,4 +1,27 @@
+"""
+app.py
+------
+Entry point for the RouteResilience Streamlit dashboard.
 
+Run with:
+    streamlit run app.py
+
+Layout follows the hackathon-judge narrative:
+  1. Header
+  2. Top metrics
+  3. Generalization results   (multiple unseen scenes -> proves the model isn't overfit)
+  4. Performance summary
+  5. Selected sample analysis (graph-theory stage on one representative scene)
+  6. Final healed road graph
+  7. Stress test summary
+  8. Top critical nodes
+  9. Footer
+
+All data loading lives in data_loader.py.
+All section rendering lives in sections.py.
+This file only wires the two together so changes to either don't
+ripple into the other.
+"""
 
 import streamlit as st
 
