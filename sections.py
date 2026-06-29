@@ -185,9 +185,12 @@ def render_final_graph():
 
     with placeholder.container():
         with card("Final Healed Road Network"):
-            # Fixed-height frame (object-fit: contain) — no longer stretches
-            # full page width/height like st.image(use_container_width=True) did.
-            framed_image(FINAL_GRAPH_PATH)
+            # fit="full": this is the one section meant to fill the card
+            # edge-to-edge as a hero visual — unlike the generalization
+            # samples and selected-sample images, which now hug their own
+            # aspect ratio (fit="auto") instead of stretching with big
+            # empty margins.
+            framed_image(FINAL_GRAPH_PATH, fit="full")
 
     st.divider()
 

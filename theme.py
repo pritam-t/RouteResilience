@@ -90,8 +90,13 @@ def inject_global_css():
     }}
 
     /* ---------- Fixed-height image frame ---------- */
-    .rr-image-frame {{
+    .rr-image-frame-wrap {{
         width: 100%;
+        display: flex;
+        justify-content: center;
+    }}
+
+    .rr-image-frame {{
         border: 1px solid {CARD_BORDER};
         border-radius: 8px;
         overflow: hidden;
@@ -105,6 +110,7 @@ def inject_global_css():
         width: 100%;
         height: 100%;
         object-fit: contain;
+        display: block;
     }}
 
     .rr-image-caption {{
@@ -196,30 +202,56 @@ def skeleton_rows(n: int = 4):
     st.markdown(bars, unsafe_allow_html=True)
 
 
-def framed_image(path: str, caption: str = None, height: int = 420):
-    """Render an image inside a fixed-height bordered frame (object-fit: contain)
-    so wide/tall images never stretch a section out of proportion.
+def framed_image(path: str, caption: str = None, height: int = 420, fit: str = "auto"):
+    """Render an image inside a bordered frame, centered in its column.
 
-    height: frame height in pixels. Use a taller frame (e.g. 320-380) for
-    wide combined figures (input + prediction side-by-side in one image)
-    so the detail in each half stays legible.
+    height: frame height in pixels.
+    fit:
+      - "auto" (default): frame width is computed from the image's real
+        aspect ratio so the box hugs the image — no large empty margins
+        for images that aren't ultra-wide.
+      - "full": frame stretches to the full column width regardless of
+        aspect ratio (old behavior) — use for images you specifically
+        want to fill the card edge-to-edge.
+
+    Reads the image's actual pixel dimensions via Pillow so the frame's
+    proportions always match what's really in the file, rather than
+    assuming every generalization sample has the same wide aspect ratio.
     """
     import base64
     import os
+    from PIL import Image
 
     if not os.path.exists(path):
         st.warning(f"Missing: {path}")
         return
 
     with open(path, "rb") as f:
-        encoded = base64.b64encode(f.read()).decode()
+        raw = f.read()
+    encoded = base64.b64encode(raw).decode()
 
     ext = os.path.splitext(path)[1].lstrip(".").lower()
     mime = "jpeg" if ext in ("jpg", "jpeg") else ext
 
+    if fit == "full":
+        frame_style = f"height:{height}px; width:100%;"
+    else:
+        try:
+            with Image.open(path) as im:
+                w, h = im.size
+            aspect = w / h if h else 1.0
+        except Exception:
+            aspect = 16 / 9
+        # Cap how wide the frame can get even for very wide images, so a
+        # single sample never overwhelms the card on large screens.
+        width_px = min(height * aspect, 1100)
+        frame_style = f"height:{height}px; width:{width_px:.0f}px; max-width:100%;"
+
     html = (
-        f'<div class="rr-image-frame" style="height:{height}px;">'
+        f'<div class="rr-image-frame-wrap">'
+        f'<div class="rr-image-frame" style="{frame_style}">'
         f'<img src="data:image/{mime};base64,{encoded}" /></div>'
+        f'</div>'
     )
     if caption:
         html += f'<div class="rr-image-caption">{caption}</div>'
