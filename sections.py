@@ -38,7 +38,14 @@ from data_loader import (
     HEATMAP_PATH,
     FINAL_GRAPH_PATH,
 )
-from theme import card, skeleton_text_block, skeleton_image, skeleton_rows, framed_image
+from theme import (
+    card,
+    skeleton_text_block,
+    skeleton_image,
+    skeleton_rows,
+    framed_image,
+    render_chip_html_table,
+)
 
 # Tiny artificial delay so the skeleton is actually visible for fast local
 # data instead of flashing for one frame. Real model-inference / large-file
@@ -52,6 +59,7 @@ _MIN_LOAD_SECONDS = 0.35
 
 def render_header():
     st.title("RouteResilience")
+    st.markdown('<div class="rr-accent-bar"></div>', unsafe_allow_html=True)
     st.subheader("Occlusion-Robust Road Extraction & Graph-Theoretic Criticality Analysis")
     st.caption("Bharatiya Antariksh Hackathon 2026 | ISRO x Hack2Skill")
     st.divider()
@@ -211,7 +219,7 @@ def render_stress_test():
 
     with placeholder.container():
         with card("Stress Test Summary"):
-            st.dataframe(stress, use_container_width=True, hide_index=True)
+            render_chip_html_table(stress, chip_columns=["Status"])
 
     st.divider()
 
@@ -232,7 +240,7 @@ def render_critical_nodes(centrality: dict):
 
     with placeholder.container():
         with card("Top 10 Critical Nodes"):
-            st.dataframe(critical_df, use_container_width=True, hide_index=True)
+            render_chip_html_table(critical_df, chip_columns=["Risk Level"])
 
     st.divider()
 
@@ -242,7 +250,17 @@ def render_critical_nodes(centrality: dict):
 # ----------------------------------------------------------------
 
 def render_footer():
-    st.caption(
-        "RouteResilience | Built using U-Net, Morphological Healing, "
-        "Graph Theory, NetworkX and Betweenness Centrality"
+    st.markdown(
+        """
+        <div class="rr-footer">
+            RouteResilience | Built using U-Net, Morphological Healing,
+            Graph Theory, NetworkX and Betweenness Centrality
+            <br>
+            Team NullPointer! &middot; Terna Engineering College &middot;
+            Pritam Thopate (Lead), Omkar Jadhav, Sourish Paul, Nikhil Kindre
+            <br>
+            Bharatiya Antariksh Hackathon 2026
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
