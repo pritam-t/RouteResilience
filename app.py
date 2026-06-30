@@ -11,11 +11,11 @@ Layout follows the hackathon-judge narrative:
   2. Top metrics
   3. Generalization results   (multiple unseen scenes -> proves the model isn't overfit)
   4. Performance summary
-  5. Selected sample analysis (graph-theory stage on one representative scene)
-  6. Final healed road graph
-  7. Stress test summary
-  8. Top critical nodes
-  9. Footer
+  5. Selected sample analysis (2 representative scenes, each with input,
+                                criticality heatmap, and healed road graph)
+  6. Stress test summary
+  7. Top critical nodes
+  8. Footer
 
 All data loading lives in data_loader.py.
 All section rendering lives in sections.py.
@@ -33,7 +33,6 @@ from sections import (
     render_generalization_results,
     render_performance_summary,
     render_selected_sample,
-    render_final_graph,
     render_stress_test,
     render_critical_nodes,
     render_footer,
@@ -75,7 +74,6 @@ render_top_metrics()
 render_generalization_results()
 render_performance_summary()
 render_selected_sample()
-render_final_graph()
 render_stress_test()
 render_critical_nodes(centrality)
 render_footer()

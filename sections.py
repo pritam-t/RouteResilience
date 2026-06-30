@@ -17,8 +17,8 @@ Flow (per the hackathon narrative redesign):
     Top Metrics
     Generalization Results   <- proves the model isn't overfit to one image
     Performance Summary
-    Selected Sample Analysis <- input + criticality heatmap, one representative scene
-    Final Healed Road Graph  <- fixed-height framed image, no longer stretches the page
+    Selected Sample Analysis <- 2 representative scenes, each stacked as
+                                 input / heatmap / healed graph
     Stress Test Summary
     Top Critical Nodes
     Footer
@@ -30,13 +30,11 @@ import streamlit as st
 
 from data_loader import (
     load_generalization_samples,
+    load_selected_samples,
     get_performance_summary,
     get_stress_test_summary,
     get_top_critical_nodes,
     get_top_metrics,
-    SAMPLE_INPUT_PATH,
-    HEATMAP_PATH,
-    FINAL_GRAPH_PATH,
 )
 from theme import (
     card,
@@ -157,48 +155,59 @@ def render_performance_summary():
 def render_selected_sample():
     placeholder = st.empty()
 
+    # Peek at how many sample trios exist so the skeleton shows the right
+    # number of placeholder rows instead of a hardcoded guess of 1.
+    samples = load_selected_samples()
+    skeleton_count = max(len(samples), 1)
+
     with placeholder.container():
-        with card("Selected Sample Analysis", "Detailed graph-theoretic breakdown on one representative scene"):
-            cols = st.columns(2)
-            with cols[0]:
-                skeleton_image()
-            with cols[1]:
-                skeleton_image()
+        with card(
+            "Selected Sample Analysis",
+            "Detailed graph-theoretic breakdown on representative scenes",
+        ):
+            for i in range(skeleton_count):
+                cols = st.columns(3)
+                for c in cols:
+                    with c:
+                        skeleton_image(height=280)
+                if i < skeleton_count - 1:
+                    st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
 
     time.sleep(_MIN_LOAD_SECONDS)
 
     with placeholder.container():
-        with card("Selected Sample Analysis", "Detailed graph-theoretic breakdown on one representative scene"):
-            cols = st.columns(2)
-            with cols[0]:
-                framed_image(SAMPLE_INPUT_PATH, caption="Input Satellite Image")
-            with cols[1]:
-                framed_image(HEATMAP_PATH, caption="Road Criticality Heatmap")
-
-    st.divider()
-
-
-# ----------------------------------------------------------------
-# Final healed road graph
-# ----------------------------------------------------------------
-
-def render_final_graph():
-    placeholder = st.empty()
-
-    with placeholder.container():
-        with card("Final Healed Road Network"):
-            skeleton_image()
-
-    time.sleep(_MIN_LOAD_SECONDS)
-
-    with placeholder.container():
-        with card("Final Healed Road Network"):
-            # fit="full": this is the one section meant to fill the card
-            # edge-to-edge as a hero visual — unlike the generalization
-            # samples and selected-sample images, which now hug their own
-            # aspect ratio (fit="auto") instead of stretching with big
-            # empty margins.
-            framed_image(FINAL_GRAPH_PATH, fit="full")
+        with card(
+            "Selected Sample Analysis",
+            "Detailed graph-theoretic breakdown on representative scenes",
+        ):
+            if not samples:
+                st.info(
+                    "No selected-sample trios found. Add `sample_1_input.png`, "
+                    "`sample_1_heatmap.png`, and `sample_1_graph.png` (and "
+                    "`sample_2_*`, etc.) to `assets/analysis/` — a sample only "
+                    "appears once all three of its files are present."
+                )
+            else:
+                # Each sample gets its own full row: input, heatmap, and
+                # healed graph side by side — then the next sample's row
+                # stacks below it, rather than only ever showing one scene.
+                for i, sample in enumerate(samples):
+                    st.markdown(f"**{sample['label']}**")
+                    cols = st.columns(3)
+                    with cols[0]:
+                        framed_image(
+                            sample["input"], caption="Input Satellite Image", height=280
+                        )
+                    with cols[1]:
+                        framed_image(
+                            sample["heatmap"], caption="Road Criticality Heatmap", height=280
+                        )
+                    with cols[2]:
+                        framed_image(
+                            sample["graph"], caption="Healed Road Network", height=280
+                        )
+                    if i < len(samples) - 1:
+                        st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
 
     st.divider()
 

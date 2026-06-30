@@ -38,9 +38,7 @@ GRAPH_PATH = os.path.join(BASE_DIR, "graph", "healed_graph.graphml")
 CENTRALITY_PATH = os.path.join(BASE_DIR, "graph", "centrality.json")
 
 GENERALIZATION_DIR = os.path.join(BASE_DIR, "assets", "generalization")
-SAMPLE_INPUT_PATH = os.path.join(BASE_DIR, "assets", "sample_input.jpg")
-HEATMAP_PATH = os.path.join(BASE_DIR, "assets", "criticality_heatmap.png")
-FINAL_GRAPH_PATH = os.path.join(BASE_DIR, "assets", "final_graph.png")
+ANALYSIS_DIR = os.path.join(BASE_DIR, "assets", "analysis")
 
 
 # ----------------------------------------------------------------
@@ -127,6 +125,78 @@ def load_generalization_samples(directory: str = GENERALIZATION_DIR) -> list[dic
 
 # Backwards-compatible alias in case anything else still imports the old name.
 load_generalization_pairs = load_generalization_samples
+
+
+# ----------------------------------------------------------------
+# Selected sample analysis (multiple representative scenes, each with
+# its own input / heatmap / healed-graph trio)
+# ----------------------------------------------------------------
+
+def load_selected_samples(directory: str = ANALYSIS_DIR) -> list[dict]:
+    """
+    Discover "Selected Sample Analysis" image trios inside assets/analysis/.
+
+    Unlike the generalization section (one combined image per sample),
+    each sample here is THREE separate files sharing a common index:
+        sample_1_input.png
+        sample_1_heatmap.png
+        sample_1_graph.png
+        sample_2_input.png
+        sample_2_heatmap.png
+        sample_2_graph.png
+        ...
+    Any image extension (.jpg, .jpeg, .png) is supported, and the sample
+    count is not hardcoded — add a sample_3_* trio and it just shows up.
+
+    A sample is only included once all three of its files are present,
+    so a partially-uploaded trio doesn't render a broken row mid-demo.
+
+    Returns a list of dicts sorted by sample index:
+        [
+            {
+                "label": "Sample 1",
+                "input": ".../sample_1_input.png",
+                "heatmap": ".../sample_1_heatmap.png",
+                "graph": ".../sample_1_graph.png",
+            },
+            ...
+        ]
+    """
+    candidates = []
+    for ext in ("*.jpg", "*.jpeg", "*.png"):
+        candidates.extend(glob.glob(os.path.join(directory, ext)))
+
+    # Group by sample index, keyed by which role (input/heatmap/graph)
+    # each filename declares itself as.
+    by_index = {}
+    for f in candidates:
+        base = os.path.basename(f)
+        name, _ = os.path.splitext(base)
+        parts = name.lower().split("_")
+
+        # Expect names like "sample_1_input" -> ["sample", "1", "input"]
+        if len(parts) < 3 or parts[0] != "sample":
+            continue
+
+        idx_str, role = parts[1], parts[2]
+        if not idx_str.isdigit() or role not in ("input", "heatmap", "graph"):
+            continue
+
+        idx = int(idx_str)
+        by_index.setdefault(idx, {})[role] = f
+
+    samples = []
+    for idx in sorted(by_index):
+        trio = by_index[idx]
+        if {"input", "heatmap", "graph"}.issubset(trio):
+            samples.append({
+                "label": f"Sample {idx}",
+                "input": trio["input"],
+                "heatmap": trio["heatmap"],
+                "graph": trio["graph"],
+            })
+
+    return samples
 
 
 # ----------------------------------------------------------------
