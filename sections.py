@@ -43,6 +43,7 @@ from theme import (
     skeleton_rows,
     framed_image,
     render_chip_html_table,
+    render_team_strip,
 )
 
 # Tiny artificial delay so the skeleton is actually visible for fast local
@@ -60,6 +61,18 @@ def render_header():
     st.markdown('<div class="rr-accent-bar"></div>', unsafe_allow_html=True)
     st.subheader("Occlusion-Robust Road Extraction & Graph-Theoretic Criticality Analysis")
     st.caption("Bharatiya Antariksh Hackathon 2026 | ISRO x Hack2Skill")
+
+    render_team_strip(
+        team_name="Team NullPointer!",
+        members=[
+            {"name": "Pritam Thopate", "role": "Lead"},
+            {"name": "Omkar Jadhav"},
+            {"name": "Sourish Paul"},
+            {"name": "Nikhil Kindre"},
+        ],
+        meta="Terna Engineering College, Navi Mumbai",
+    )
+
     st.divider()
 
 
@@ -264,9 +277,6 @@ def render_footer():
         <div class="rr-footer">
             RouteResilience | Built using U-Net, Morphological Healing,
             Graph Theory, NetworkX and Betweenness Centrality
-            <br>
-            Team NullPointer! &middot; Terna Engineering College &middot;
-            Pritam Thopate (Lead), Omkar Jadhav, Sourish Paul, Nikhil Kindre
             <br>
             Bharatiya Antariksh Hackathon 2026
         </div>

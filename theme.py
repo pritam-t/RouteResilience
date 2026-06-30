@@ -351,6 +351,73 @@ def inject_global_css():
     .rr-chip-neutral {{ background: var(--rr-accent-soft); color: var(--rr-accent); }}
     .rr-chip-neutral .rr-chip-dot {{ background: var(--rr-accent); }}
 
+    /* ---------- Header team strip ---------- */
+    .rr-team-strip {{
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin: 18px 0 4px 0;
+    }}
+
+    .rr-team-label {{
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--rr-muted);
+        margin-right: 4px;
+    }}
+
+    .rr-team-badge {{
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px 5px 6px;
+        border-radius: 999px;
+        background: var(--rr-card);
+        border: 1px solid var(--rr-border);
+        box-shadow: var(--rr-shadow);
+    }}
+
+    .rr-team-badge-lead {{
+        border-color: var(--rr-accent);
+    }}
+
+    .rr-team-avatar {{
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--rr-accent-soft);
+        color: var(--rr-accent);
+        font-size: 0.72rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        font-family: {FONT_STACK};
+    }}
+
+    .rr-team-name {{
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--rr-text);
+        white-space: nowrap;
+    }}
+
+    .rr-team-role {{
+        font-size: 0.74rem;
+        color: var(--rr-muted);
+        margin-left: 2px;
+    }}
+
+    .rr-team-meta {{
+        font-size: 0.82rem;
+        color: var(--rr-muted);
+        margin-top: 8px;
+    }}
+
     /* ---------- Footer ---------- */
     .rr-footer {{
         color: var(--rr-muted);
@@ -435,6 +502,51 @@ def chip(label: str, tone: str = None) -> str:
         f'<span class="rr-chip rr-chip-{resolved_tone}">'
         f'<span class="rr-chip-dot"></span>{label}</span>'
     )
+
+
+def _initials(name: str) -> str:
+    """First letter of up to the first two words of a name, e.g.
+    'Pritam Thopate' -> 'PT', 'NullPointer!' -> 'N'."""
+    words = [w for w in name.replace("!", "").split() if w]
+    letters = "".join(w[0] for w in words[:2])
+    return letters.upper() or "?"
+
+
+def render_team_strip(team_name: str, members: list, meta: str = None):
+    """
+    Render a compact "team credit" strip for the header: a small uppercase
+    label, then one rounded badge per member (initials avatar + name +
+    optional role), plus an optional line of meta text underneath (e.g.
+    college name / event name).
+
+    members: list of dicts like {"name": "Pritam Thopate", "role": "Lead"}.
+    A member without a "role" key just shows the name with no role text.
+    The team name itself doesn't get a badge -- it's the section label.
+    """
+    badges = []
+    for member in members:
+        name = member.get("name", "")
+        role = member.get("role")
+        is_lead = bool(role) and role.strip().lower() == "lead"
+        role_html = f'<span class="rr-team-role">{role}</span>' if role else ""
+        badge_class = "rr-team-badge rr-team-badge-lead" if is_lead else "rr-team-badge"
+        badges.append(
+            f'<span class="{badge_class}">'
+            f'<span class="rr-team-avatar">{_initials(name)}</span>'
+            f'<span class="rr-team-name">{name}</span>{role_html}'
+            f'</span>'
+        )
+
+    html = (
+        f'<div class="rr-team-strip">'
+        f'<span class="rr-team-label">{team_name}</span>'
+        f'{"".join(badges)}'
+        f'</div>'
+    )
+    if meta:
+        html += f'<div class="rr-team-meta">{meta}</div>'
+
+    st.markdown(html, unsafe_allow_html=True)
 
 
 def render_chip_html_table(df, chip_columns):
